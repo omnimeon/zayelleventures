@@ -10,7 +10,7 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') toggle(false); 
 const photos = [
   ['welcome',select('#heroPhoto').alt],
   ['protocol','Zayelle protocol team at a formal reception'],
-  ['registration','The registration desk at the Global Off-Grid Solar Forum']
+  ['wedding','Zayelle ushers at an outdoor wedding reception']
 ];
 let page = 0;
 document.querySelectorAll('.arrows button').forEach((button,i) => {
@@ -20,7 +20,7 @@ document.querySelectorAll('.arrows button').forEach((button,i) => {
     photo.src = ''+photos[page][0]+'.webp';
     photo.alt = photos[page][1];
     select('#count').textContent = '0'+(page+1);
-    select('.track').style.setProperty('--length',(page+1)*100/3+'%');
+    select('.track').style.setProperty('--length',(page+1)*100/photos.length+'%');
   };
 });
 const dialog = select('dialog');
