@@ -7,22 +7,37 @@ function toggle(open) {
 menu.onclick = () => toggle(menu.getAttribute('aria-expanded') !== 'true');
 document.addEventListener('click', e => { if (!menu.contains(e.target)) toggle(false); });
 document.addEventListener('keydown', e => { if(e.key==='Escape') toggle(false); });
-const photos = [
-  ['welcome',select('#heroPhoto').alt],
-  ['protocol','Zayelle protocol team at a formal reception'],
-  ['wedding','Zayelle ushers at an outdoor wedding reception']
-];
+const slides = [...document.querySelectorAll('.hero-slide')];
+const toggleButton = select('#slideToggle');
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const interval = 6500;
 let page = 0;
-document.querySelectorAll('.arrows button').forEach((button,i) => {
-  button.onclick = () => {
-    page = (page + (i ? 1 : -1) + photos.length) % photos.length;
-    const photo = select('#heroPhoto');
-    photo.src = ''+photos[page][0]+'.webp';
-    photo.alt = photos[page][1];
-    select('#count').textContent = '0'+(page+1);
-    select('.track').style.setProperty('--length',(page+1)*100/photos.length+'%');
-  };
-});
+let playing = !motion.matches;
+let timer;
+function schedule() {
+  clearTimeout(timer);
+  if (playing && !document.hidden && slides.length > 1) {
+    timer = setTimeout(() => showSlide(page + 1), interval);
+  }
+}
+function showSlide(next) {
+  page = (next + slides.length) % slides.length;
+  slides.forEach((slide,index) => slide.classList.toggle('is-active',index === page));
+  select('#count').textContent = String(page + 1).padStart(2,'0');
+  schedule();
+}
+function updatePlayback() {
+  toggleButton.setAttribute('aria-label',playing ? 'Pause slideshow' : 'Play slideshow');
+  toggleButton.querySelector('span').textContent = playing ? 'Ⅱ' : '▶';
+  schedule();
+}
+select('#total').textContent = String(slides.length).padStart(2,'0');
+select('#prevSlide').onclick = () => showSlide(page - 1);
+select('#nextSlide').onclick = () => showSlide(page + 1);
+toggleButton.onclick = () => { playing = !playing; updatePlayback(); };
+document.addEventListener('visibilitychange',schedule);
+motion.addEventListener('change',e => { if(e.matches){ playing = false; updatePlayback(); } });
+updatePlayback();
 const dialog = select('dialog');
 document.querySelectorAll('figure button').forEach(b => {
   b.setAttribute('aria-label','Enlarge photo of '+b.firstElementChild.alt);

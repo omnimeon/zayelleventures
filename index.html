@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <title>Zayelle Ventures | Event & Guest Services in Nairobi</title>
 <link rel="icon" href="mark.png">
-<link rel="stylesheet" href="style.css?v=2">
-<script src="main.js?v=2" defer></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="main.js?v=3" defer></script>
 <style>.whatsapp-float{position:fixed;right:24px;bottom:24px;z-index:20;display:grid;place-items:center;width:60px;height:60px;color:white;background:#25d366;border:3px solid white;border-radius:50%;box-shadow:0 5px 22px #071f4c45;transition:transform .2s}.whatsapp-float svg{width:32px;height:32px}.whatsapp-float:hover{transform:translateY(-3px)}.whatsapp-float:focus-visible{outline:3px solid #f3cd79;outline-offset:4px}footer{padding-right:65px}@media(max-width:760px){.whatsapp-float{right:16px;bottom:16px;width:54px;height:54px}.whatsapp-float svg{width:28px;height:28px}}</style>
 </head>
 <body id="top">
@@ -19,18 +19,25 @@
 <button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><i></i><i></i></button>
 </div></header>
 <main>
-<section class="hero">
-<div class="wrap lead">
+<section class="hero" aria-label="Welcome to Zayelle Ventures">
+<div class="hero-photos" aria-hidden="true">
+  <img class="hero-slide is-active" src="welcome.webp" alt="" fetchpriority="high" width="1550" height="1163">
+  <img class="hero-slide" src="protocol.webp" alt="" decoding="async" width="1550" height="1164">
+  <img class="hero-slide" src="wedding.webp" alt="" decoding="async" width="1600" height="1066">
+</div>
+<div class="hero-shade" aria-hidden="true"></div>
+<div class="wrap hero-body">
 <div class="intro">
 <div class="label">Event services &nbsp; / &nbsp; Nairobi, Kenya</div>
 <h1>Every guest,<br>thoughtfully<br><em>welcomed.</em></h1>
 <p>From VIP arrivals to the last award of the evening, our team takes care of your guests and keeps your event running smoothly.</p>
 <div class="actions"><a class="btn" href="https://wa.me/254701635074" target="_blank" rel="noopener noreferrer">Plan your event <span>↗</span></a><a class="more" href="#work">View our work <span>↓</span></a></div>
 </div>
-<div class="show">
-<div class="frame"><img id="heroPhoto" src="welcome.webp" alt="Zayelle ushers welcoming guests on the red carpet" fetchpriority="high"></div>
-<div class="strip"><span id="count" aria-live="polite">01</span><div class="track"></div>03
-<div class="arrows"><button aria-label="Previous photo">←</button><button aria-label="Next photo">→</button></div></div>
+<div class="slide-controls" role="group" aria-label="Hero slideshow controls">
+  <div class="slide-counter"><span id="count">01</span><span class="slide-rule" aria-hidden="true"></span><span id="total">03</span></div>
+  <button class="slide-pause" id="slideToggle" type="button" aria-label="Pause slideshow"><span aria-hidden="true">Ⅱ</span></button>
+  <button id="prevSlide" type="button" aria-label="Previous photo">←</button>
+  <button id="nextSlide" type="button" aria-label="Next photo">→</button>
 </div>
 </div></section>
 <section id="services" class="wrap block split">
