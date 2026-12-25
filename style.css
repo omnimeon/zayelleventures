@@ -161,4 +161,6 @@ header a:focus-visible,header button:focus-visible,.hero a:focus-visible,.hero b
 
 
 /* On wider desktop screens, trim the empty curtain from the right without changing the full-bleed hero frame. */
-@media(min-width:1050px) and (min-aspect-ratio:4/3){.hero-slide[src="protocol.webp"]{transform:scale(1.12);transform-origin:left 58%}}
+@media(min-width:1050px) and (min-aspect-ratio:4/3){.hero-slide[src="protocol.webp"]{object-position:0% 100%;transform:scale(1.12);transform-origin:left bottom}}
+
+@media(min-width:761px){.hero:has(.hero-slide[src="protocol.webp"].is-active) .hero-shade{background:linear-gradient(180deg,rgba(2,12,28,.87) 0%,rgba(2,12,28,.18) 19%,transparent 39%,rgba(2,12,28,.28) 75%,rgba(2,12,28,.83) 100%),linear-gradient(90deg,rgba(3,14,37,.82) 0%,rgba(3,14,37,.78) 20%,rgba(3,14,37,.62) 39%,rgba(3,14,37,.24) 62%,rgba(3,14,37,.03) 100%)}}
