@@ -85,7 +85,7 @@ summary:before{min-width:32px}details p{margin-left:32px}.portrait{max-width:380
 header{position:absolute;top:0;left:0;right:0;z-index:5;color:#fff;background:transparent}
 header .bar{border-bottom:1px solid #ffffff40}
 header .brand{color:#fff;flex-shrink:0}
-header .brand img{width:68px;height:47px;object-fit:contain;padding:4px 6px;background:#fff;border-radius:5px}
+header .brand img{width:68px;height:47px;object-fit:contain;padding:0;background:transparent;border-radius:0}
 header nav a{color:#fff;text-shadow:0 1px 6px #00112c80;white-space:nowrap}
 header nav a:hover{color:var(--gold)}
 header .dark{background:transparent;border:1px solid #ffffffb3;color:#fff;white-space:nowrap}
@@ -126,7 +126,7 @@ header a:focus-visible,header button:focus-visible,.hero a:focus-visible,.hero b
  header .bar{height:76px;gap:0}
  header .brand{font-size:15px;gap:7px;letter-spacing:1.5px}
  header .brand small{font-size:8px;letter-spacing:3px}
- header .brand img{width:47px;height:38px;padding:4px}
+ header .brand img{width:47px;height:38px;padding:0}
  header .dark{height:38px;min-height:38px;font-size:12px;gap:7px;padding:0 12px;margin-left:auto}
  header #menu{padding-left:12px}
  header #menu i{background:#fff}
