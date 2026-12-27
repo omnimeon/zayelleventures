@@ -1,0 +1,61 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+from urllib.parse import urlparse,parse_qs
+import json,mimetypes
+root=Path(__file__).resolve().parents[1]
+artifacts=root/'qa-artifacts'; artifacts.mkdir(exist_ok=True)
+date=(datetime.now(ZoneInfo('Africa/Nairobi'))+timedelta(days=2)).date().isoformat()
+with sync_playwright() as p:
+ browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
+ for width in [1440,390,320]:
+  for preview in [True,False]:
+   page=browser.new_page(viewport={'width':width,'height':900})
+   error=[]; calls=[]; fail=[True]
+   page.on('pageerror',lambda e:error.append(str(e)))
+   def route(r):
+    url=urlparse(r.request.url)
+    if url.path.endswith('/api/booking.php'):
+     calls.append(r.request.post_data_json)
+     r.fulfill(status=503 if fail[0] else 200,content_type='application/json',body=json.dumps({'ok':not fail[0],'message':'Could not send. Try again.' if fail[0] else 'Sent'}));return
+    name=url.path.split('/')[-1] or 'index.html'
+    file=root/name
+    if file.is_file():r.fulfill(status=200,content_type=mimetypes.guess_type(str(file))[0] or 'application/octet-stream',body=file.read_bytes())
+    else:r.fulfill(status=404,body='')
+   page.route('**/*',route)
+   page.goto('https://omnimeon.github.io/zayelleventures/' if preview else 'https://zayelle.example/')
+   page.locator('#booking').scroll_into_view_if_needed()
+   assert page.locator('#bookingWhatsApp').count()==0
+   assert page.locator('.whatsapp-float').get_attribute('href')=='https://wa.me/254701635074'
+   assert page.locator('#bookingForm').evaluate('(form)=>form.checkValidity()') == False
+   for key,val in {'name':'Test Client','phone':'+254 700 000000','email':'test@example.com','date':date,'guests':'150','location':'Nairobi','notes':'Setup details'}.items():page.locator('[name='+key+']').fill(val)
+   page.locator('[name=service]').select_option('Ushering & protocol')
+   page.locator('[name=phone]').fill('bogus')
+   page.locator('.booking-prepare').click()
+   assert not page.locator('[name=phone]').evaluate('(el)=>el.validity.valid')
+   page.locator('[name=phone]').fill('+254 700 000000')
+   page.locator('.booking-prepare').click()
+   if preview:
+    page.locator('#bookingEmail').wait_for(state='visible')
+    href=page.locator('#bookingEmail').get_attribute('href')
+    assert href.startswith('mailto:zayelleventuresltd@gmail.com?')
+    assert 'Test Client' in parse_qs(urlparse(href).query)['body'][0]
+    assert not calls
+    page.locator('#booking').screenshot(path=artifacts/f'preview-{width}.png')
+    page.locator('[name=name]').fill('Changed')
+    assert page.locator('#bookingSend').is_hidden() and page.locator('#bookingEmail').get_attribute('href') is None
+   else:
+    page.locator('#bookingStatus[data-state=error]').wait_for()
+    assert page.locator('[name=name]').input_value()=='Test Client'
+    assert calls[0]['name']=='Test Client'
+    fail[0]=False
+    page.locator('.booking-prepare').click()
+    page.locator('#bookingStatus[data-state=success]').wait_for()
+    assert len(calls)==2 and page.locator('[name=name]').input_value()==''
+    assert page.locator('#bookingEmail').is_hidden()
+   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+   assert not error,error
+   print(width,'preview' if preview else 'production mocked', 'passed')
+   page.close()
+ browser.close()

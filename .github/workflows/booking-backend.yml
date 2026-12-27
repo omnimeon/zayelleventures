@@ -1,9 +1,9 @@
 name: Booking backend tests
 on:
   push:
-    paths: ['api/**', 'tests/booking-test.php', '.github/workflows/booking-backend.yml']
+    paths: ['api/**', 'tests/booking-test.php', 'tests/booking-browser.py', 'index.html', 'main.js', 'style.css', '.github/workflows/booking-backend.yml']
   pull_request:
-    paths: ['api/**', 'tests/booking-test.php', '.github/workflows/booking-backend.yml']
+    paths: ['api/**', 'tests/booking-test.php', 'tests/booking-browser.py', 'index.html', 'main.js', 'style.css', '.github/workflows/booking-backend.yml']
 permissions:
   contents: read
 jobs:
@@ -19,3 +19,15 @@ jobs:
           php -l tests/booking-test.php
       - name: Run booking validation and mocked delivery tests
         run: php tests/booking-test.php
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+      - name: Test preview and production browser flows
+        run: python tests/booking-browser.py
+      - name: Upload booking screenshots
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-preview
+          path: qa-artifacts/
