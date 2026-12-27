@@ -6,7 +6,8 @@ declare(strict_types=1);
 const BOOKING_RECIPIENT = 'zayelleventuresltd@gmail.com';
 const BOOKING_SERVICES = [
     'Ushering & protocol', 'Event planning & coordination', 'Brand activations',
-    'Meet & assist', 'Concierge & VIP services', 'Translation & interpretation',
+    'Meet & assist', 'Concierge & VIP services', 'Transport & accommodation',
+    'Professional staffing', 'Translation & interpretation',
     'Multiple services / Other',
 ];
 
@@ -18,14 +19,14 @@ function booking_result(int $status, string $message): array
 function booking_validate(array $data): array
 {
     $fields = [];
-    $lengths = ['name'=>100,'phone'=>35,'email'=>120,'service'=>100,'date'=>10,'guests'=>7,'location'=>150,'notes'=>500,'website'=>100];
+    $lengths = ['name'=>100,'organisation'=>160,'phone'=>35,'email'=>120,'service'=>100,'date'=>10,'personnel'=>6,'location'=>150,'website'=>100];
     foreach ($lengths as $key => $limit) {
         $value = $data[$key] ?? '';
         if (!is_string($value) || !preg_match('//u', $value) || strlen($value) > $limit * 4 ||
             preg_match_all('/./us', $value) > $limit || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $value)) {
             throw new InvalidArgumentException('Please check the information you entered.');
         }
-        if ($key !== 'notes' && preg_match('/[\r\n]/', $value)) {
+        if (preg_match('/[\r\n]/', $value)) {
             throw new InvalidArgumentException('Please check the information you entered.');
         }
         $fields[$key] = trim($value);
@@ -53,8 +54,8 @@ function booking_validate(array $data): array
     if (!$date || $date->format('Y-m-d') !== $fields['date'] || $date < new DateTimeImmutable('today', $zone)) {
         throw new InvalidArgumentException('Please select a valid event date that is not in the past.');
     }
-    if ($fields['guests'] !== '' && (!ctype_digit($fields['guests']) || (int)$fields['guests'] < 1 || (int)$fields['guests'] > 1000000)) {
-        throw new InvalidArgumentException('Please enter a valid guest count.');
+    if ($fields['personnel'] !== '' && (!ctype_digit($fields['personnel']) || (int)$fields['personnel'] < 1 || (int)$fields['personnel'] > 100000)) {
+        throw new InvalidArgumentException('Please enter a valid number of personnel.');
     }
     $fields['date'] = $date->format('j F Y');
     unset($fields['website']);
@@ -108,10 +109,10 @@ function booking_message(array $fields): string
 {
     return implode("\n", [
         'New booking enquiry from the Zayelle Ventures website', '',
-        'Name: '.$fields['name'], 'Phone: '.$fields['phone'], 'Email: '.$fields['email'],
-        'Service: '.$fields['service'], 'Event date: '.$fields['date'], 'Event location: '.$fields['location'],
-        'Expected guests: '.($fields['guests'] ?: 'To be confirmed'),
-        'Additional requirements: '.($fields['notes'] ?: 'None'),
+        'Full name: '.$fields['name'], 'Organisation: '.($fields['organisation'] ?: 'Individual / not specified'),
+        'Email: '.$fields['email'], 'Telephone: '.$fields['phone'],
+        'Service required: '.$fields['service'], 'Preferred date: '.$fields['date'], 'Event location: '.$fields['location'],
+        'No. of personnel required: '.($fields['personnel'] ?: 'To be confirmed'),
     ]);
 }
 

@@ -100,10 +100,10 @@ if (bookingForm) {
       const eventDate = new Intl.DateTimeFormat('en-KE', {year:'numeric',month:'long',day:'numeric',timeZone:'Africa/Nairobi'}).format(new Date(value('date')+'T12:00:00+03:00'));
       const message = [
         'Hello Zayelle Ventures, I would like to enquire about booking your services.',
-        '', 'Name: '+value('name'), 'Phone: '+phone, 'Email: '+value('email'),
-        'Service: '+value('service'), 'Event date: '+eventDate, 'Event location: '+value('location'),
-        'Expected guests: '+(value('guests') || 'To be confirmed'),
-        'Additional requirements: '+(value('notes') || 'None'),
+        '', 'Full name: '+value('name'), 'Organisation: '+(value('organisation') || 'Individual / not specified'),
+        'Email: '+value('email'), 'Telephone: '+phone, 'Service required: '+value('service'),
+        'Preferred date: '+eventDate, 'Event location: '+value('location'),
+        'No. of personnel required: '+(value('personnel') || 'To be confirmed'),
         '', 'Please confirm availability and advise on the next steps. Thank you.'
       ].join('\r\n');
       sendEmail.href = 'mailto:zayelleventuresltd@gmail.com?subject='+encodeURIComponent('Booking enquiry – '+value('service'))+'&body='+encodeURIComponent(message);

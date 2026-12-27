@@ -11,7 +11,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
  for width in [1440,390,320]:
   for preview in [True,False]:
-   page=browser.new_page(viewport={'width':width,'height':900})
+   page=browser.new_page(viewport={'width':width,'height':900}, reduced_motion='reduce')
    error=[]; calls=[]; fail=[True]
    page.on('pageerror',lambda e:error.append(str(e)))
    def route(r):
@@ -25,11 +25,35 @@ with sync_playwright() as p:
     else:r.fulfill(status=404,body='')
    page.route('**/*',route)
    page.goto('https://omnimeon.github.io/zayelleventures/' if preview else 'https://zayelle.example/')
+   if preview:
+    assert page.locator('.hero h1').inner_text().replace('\n',' ') == 'Driven by Service, Defined by Excellence.'
+    assert page.locator('.hero-slide').count()==3
+    hero_sources=page.locator('.hero-slide').evaluate_all('(images)=>images.map(i=>i.getAttribute("src"))')
+    gallery_sources=page.locator('#work figure img').evaluate_all('(images)=>images.map(i=>i.getAttribute("src"))')
+    assert len(gallery_sources)==18 and len(set(gallery_sources))==18
+    assert not set(hero_sources)&set(gallery_sources)
+    assert page.locator('#work .gallery-group').first.locator('figure').count()==8
+    assert page.locator('.social-links a').count()==3
+    assert page.locator('.social-links a').evaluate_all('(links)=>links.map(a=>a.href)')==['https://www.instagram.com/zayelleventures/','https://www.facebook.com/zayelleventures/','https://www.tiktok.com/@zayelleventures']
+    page.locator('img').evaluate_all('(images)=>images.forEach(i=>i.loading="eager")')
+    page.wait_for_function('''()=>[...document.querySelectorAll(".hero-slide,#work figure img")].every(i=>i.complete && i.naturalWidth>0)''')
+    for slide in range(3):
+     assert page.locator('.hero-slide.is-active').get_attribute('src')==hero_sources[slide]
+     if width in [1440,390]:
+      page.locator('.hero').screenshot(path=artifacts/f'hero-{width}-{slide+1}.png')
+     page.locator('#nextSlide').click()
+    if width in [1440,390]:
+     page.locator('#work .gallery-group').first.screenshot(path=artifacts/f'activations-{width}.png')
+     page.locator('#work .gallery-group').last.screenshot(path=artifacts/f'events-{width}.png')
+    page.locator('#work figure button').first.click()
+    assert page.locator('dialog').is_visible()
+    assert page.locator('dialog img').get_attribute('src').endswith(gallery_sources[0])
+    page.locator('dialog button').click()
    page.locator('#booking').scroll_into_view_if_needed()
    assert page.locator('#bookingWhatsApp').count()==0
    assert page.locator('.whatsapp-float').get_attribute('href')=='https://wa.me/254701635074'
    assert page.locator('#bookingForm').evaluate('(form)=>form.checkValidity()') == False
-   for key,val in {'name':'Test Client','phone':'+254 700 000000','email':'test@example.com','date':date,'guests':'150','location':'Nairobi','notes':'Setup details'}.items():page.locator('[name='+key+']').fill(val)
+   for key,val in {'name':'Test Client','organisation':'Example Organisation','phone':'+254 700 000000','email':'test@example.com','date':date,'personnel':'10','location':'Nairobi'}.items():page.locator('[name='+key+']').fill(val)
    page.locator('[name=service]').select_option('Ushering & protocol')
    page.locator('[name=phone]').fill('bogus')
    page.locator('.booking-prepare').click()
@@ -40,7 +64,9 @@ with sync_playwright() as p:
     page.locator('#bookingEmail').wait_for(state='visible')
     href=page.locator('#bookingEmail').get_attribute('href')
     assert href.startswith('mailto:zayelleventuresltd@gmail.com?')
-    assert 'Test Client' in parse_qs(urlparse(href).query)['body'][0]
+    body=parse_qs(urlparse(href).query)['body'][0]
+    assert all(x in body for x in ['Test Client','Organisation: Example Organisation','No. of personnel required: 10'])
+    assert 'Expected guests' not in body and 'Additional requirements' not in body
     assert not calls
     page.locator('#booking').screenshot(path=artifacts/f'preview-{width}.png')
     page.locator('[name=name]').fill('Changed')
@@ -48,7 +74,7 @@ with sync_playwright() as p:
    else:
     page.locator('#bookingStatus[data-state=error]').wait_for()
     assert page.locator('[name=name]').input_value()=='Test Client'
-    assert calls[0]['name']=='Test Client'
+    assert calls[0]['name']=='Test Client' and calls[0]['organisation']=='Example Organisation' and calls[0]['personnel']=='10'
     fail[0]=False
     page.locator('.booking-prepare').click()
     page.locator('#bookingStatus[data-state=success]').wait_for()

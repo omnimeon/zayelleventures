@@ -6,8 +6,8 @@ function must(bool $value, string $label): void {
 }
 $file = tempnam(sys_get_temp_dir(), 'zayelle-booking-');
 $config = ['allowed_origins'=>['https://example.test'], 'rate_limit_file'=>$file, 'rate_limit_key'=>str_repeat('k', 64)];
-$valid = ['name'=>'Test Client','phone'=>'+254 700 000000','email'=>'test@example.com','service'=>'Ushering & protocol',
-    'date'=>(new DateTimeImmutable('tomorrow', new DateTimeZone('Africa/Nairobi')))->format('Y-m-d'),'location'=>'Nairobi','guests'=>'150','notes'=>"Special setup\nSecond line",'website'=>''];
+$valid = ['name'=>'Test Client','organisation'=>'Example Organisation','phone'=>'+254 700 000000','email'=>'test@example.com','service'=>'Ushering & protocol',
+    'date'=>(new DateTimeImmutable('tomorrow', new DateTimeZone('Africa/Nairobi')))->format('Y-m-d'),'location'=>'Nairobi','personnel'=>'10','website'=>''];
 $deliveries = [];
 $send = static function(array $fields, array $config) use (&$deliveries): void { $deliveries[] = booking_message($fields); };
 $run = static function(array $data, string $method='POST', string $origin='https://example.test', string $ip='192.0.2.1', ?callable $sender=null) use($config,$send): array {
@@ -18,13 +18,14 @@ try {
     must($run($valid,'GET')['status']===405,'Method');
     must($run($valid,'POST','https://attacker.example')['status']===403,'Origin');
     foreach (['name'=>'','email'=>"a@example.com\r\nBcc: attacker@example.com",'phone'=>'abc',
-        'date'=>'2000-01-01','service'=>'invalid','guests'=>'0','website'=>'spam'] as $field=>$bad) {
+        'date'=>'2000-01-01','service'=>'invalid','personnel'=>'0','website'=>'spam'] as $field=>$bad) {
         must($run(array_replace($valid,[$field=>$bad]))['status']===422,'Validation: '.$field);
     }
     must($run(array_replace($valid,['date'=>'2030-02-30']))['status']===422,'Invalid date');
     must(count($deliveries)===0,'Invalid requests must not send');
+    must(booking_validate(array_replace($valid,['organisation'=>'','personnel'=>'']))['personnel']==='', 'Optional fields');
     must($run($valid)['status']===200,'Valid request');
-    must(count($deliveries)===1 && strpos($deliveries[0],'Test Client')!==false && strpos($deliveries[0],'150')!==false,'Delivery body');
+    must(count($deliveries)===1 && strpos($deliveries[0],'Test Client')!==false && strpos($deliveries[0],'No. of personnel required: 10')!==false && strpos($deliveries[0],'Organisation: Example Organisation')!==false,'Delivery body');
     for ($i=0;$i<4;$i++) must($run($valid)['status']===200,'Permitted rate');
     must($run($valid)['status']===429,'Rate limit');
     must(count($deliveries)===5,'Throttled requests must not send');
