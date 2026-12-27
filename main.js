@@ -48,3 +48,62 @@ document.querySelectorAll('figure button').forEach(b => {
   };
 });
 dialog.onclick = () => dialog.close();
+
+/* Prepare an enquiry locally; clients choose a channel and send in their own app. */
+const bookingForm = select('#bookingForm');
+if (bookingForm) {
+  const sendPanel = select('#bookingSend');
+  const sendWa = select('#bookingWhatsApp');
+  const sendEmail = select('#bookingEmail');
+  const status = select('#bookingStatus');
+  const dateInput = bookingForm.elements.date;
+  const phoneInput = bookingForm.elements.phone;
+  const todayParts = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const part = name => todayParts.find(p => p.type === name).value;
+  dateInput.min = [part('year'),part('month'),part('day')].join('-');
+  function invalidatePreparedRequest() {
+    sendPanel.hidden = true;
+    sendWa.removeAttribute('href');
+    sendEmail.removeAttribute('href');
+    status.textContent = '';
+  }
+  bookingForm.addEventListener('input', () => {
+    phoneInput.setCustomValidity('');
+    invalidatePreparedRequest();
+  });
+  bookingForm.addEventListener('change', invalidatePreparedRequest);
+  bookingForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(bookingForm).entries());
+    const value = name => String(fields[name] || '').trim();
+    const phone = value('phone');
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 15 || /[a-z]/i.test(phone)) {
+      phoneInput.setCustomValidity('Please enter a valid phone number.');
+      phoneInput.reportValidity();
+      return;
+    }
+    if (!bookingForm.reportValidity()) return;
+    const eventDate = new Intl.DateTimeFormat('en-KE', {year:'numeric',month:'long',day:'numeric',timeZone:'Africa/Nairobi'}).format(new Date(value('date')+'T12:00:00+03:00'));
+    const message = [
+      'Hello Zayelle Ventures, I would like to enquire about booking your services.',
+      '',
+      'Name: '+value('name'),
+      'Phone: '+phone,
+      'Email: '+value('email'),
+      'Service: '+value('service'),
+      'Event date: '+eventDate,
+      'Event location: '+value('location'),
+      'Expected guests: '+(value('guests') || 'To be confirmed'),
+      'Additional requirements: '+(value('notes') || 'None'),
+      '',
+      'Please confirm availability and advise on the next steps. Thank you.'
+    ].join('\n');
+    sendWa.href = 'https://wa.me/254701635074?text='+encodeURIComponent(message);
+    sendEmail.href = 'mailto:zayelleventuresltd@gmail.com?subject='+encodeURIComponent('Booking enquiry – '+value('service'))+'&body='+encodeURIComponent(message.replace(/\n/g,'\r\n'));
+    status.textContent = 'Your request is ready. Open WhatsApp or your email app and tap Send. You can use both channels.';
+    sendPanel.hidden = false;
+    sendWa.focus({preventScroll:true});
+    sendPanel.scrollIntoView({block:'nearest',behavior:motion.matches?'instant':'smooth'});
+  });
+}
