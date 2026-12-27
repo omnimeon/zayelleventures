@@ -46,6 +46,8 @@ with sync_playwright() as p:
      page.locator('#work .gallery-group').first.screenshot(path=artifacts/f'activations-{width}.png')
      page.locator('#work .gallery-group').last.screenshot(path=artifacts/f'events-{width}.png')
     page.locator('#work figure button').first.click()
+    page.locator('dialog[open]').wait_for(state='attached')
+    page.wait_for_function('()=>document.querySelector("dialog img").naturalWidth > 0')
     assert page.locator('dialog').is_visible()
     assert page.locator('dialog img').get_attribute('src').endswith(gallery_sources[0])
     page.locator('dialog button').click()

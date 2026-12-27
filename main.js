@@ -47,7 +47,8 @@ document.querySelectorAll('figure button').forEach(b => {
     dialog.showModal();
   };
 });
-dialog.onclick = () => dialog.close();
+dialog.querySelector('button').onclick = () => dialog.close();
+dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 
 /* Truehost accepts POST requests; the static GitHub Pages preview prepares an email instead. */
 const bookingForm = select('#bookingForm');

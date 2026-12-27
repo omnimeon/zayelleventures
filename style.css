@@ -245,3 +245,8 @@ header a:focus-visible,header button:focus-visible,.hero a:focus-visible,.hero b
  .socials{margin-top:24px}
  .social-links a{width:43px;height:43px}
 }
+
+/* Keep the enlarged photo visible while it decodes, and preserve its natural aspect. */
+dialog{min-width:96px;min-height:96px;max-height:90svh;overflow:visible;background:#071c3e;border-radius:4px}
+dialog img{width:auto;max-width:94vw;max-height:85svh;object-fit:contain}
+dialog button{z-index:1}
