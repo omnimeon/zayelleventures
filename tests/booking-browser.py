@@ -32,8 +32,16 @@ with sync_playwright() as p:
     gallery_sources=page.locator('#work figure img').evaluate_all('(images)=>images.map(i=>i.getAttribute("src"))')
     assert len(gallery_sources)==18 and len(set(gallery_sources))==18
     assert not set(hero_sources)&set(gallery_sources)
-    assert hero_sources[1]=='hero-guest-team.webp'
-    assert page.locator('.hero-slide').nth(1).evaluate('(img)=>getComputedStyle(img).objectFit==="cover" && getComputedStyle(img).transform==="none"')
+    assert hero_sources[1]=='hero-team-front.webp'
+    assert page.locator('.hero-slide').evaluate_all('(imgs)=>imgs.every(img=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);const roll=Math.atan2(m.b,m.a)*180/Math.PI;return s.objectFit==="cover" && Math.abs(roll)<1 && Math.abs(roll)>0.2})')
+    for selector in ['header a[href="#booking"]','.hero a[href="#booking"]']:
+     cta=page.locator(selector)
+     assert cta.locator('.cta-arrow').inner_text()=='↓'
+     cta.click()
+     assert page.evaluate('location.hash')=='#booking'
+     assert page.locator('#booking').evaluate('(e)=>Math.abs(e.getBoundingClientRect().top)<30')
+     page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+    assert page.locator('.booking-prepare .cta-arrow').inner_text()=='→'
     assert page.locator('#work .gallery-group').first.locator('figure').count()==8
     assert page.locator('.social-links a').count()==2
     assert page.locator('.social-links a').evaluate_all('(links)=>links.map(a=>a.href)')==['https://www.instagram.com/zayelleventures/','https://www.tiktok.com/@zayelleventures']
@@ -41,7 +49,7 @@ with sync_playwright() as p:
     page.wait_for_function('''()=>[...document.querySelectorAll(".hero-slide,#work figure img")].every(i=>i.complete && i.naturalWidth>0)''')
     for slide in range(3):
      assert page.locator('.hero-slide.is-active').get_attribute('src')==hero_sources[slide]
-     if width in [1440,390] or (width==320 and slide==1):
+     if True:
       page.locator('.hero').screenshot(path=artifacts/f'hero-{width}-{slide+1}.png')
      page.locator('#nextSlide').click()
     if width in [1440,390]:
@@ -97,3 +105,4 @@ with sync_playwright() as p:
    print(width,'preview' if preview else 'production mocked', 'passed')
    page.close()
  browser.close()
+

@@ -92,11 +92,11 @@ header .dark{background:transparent;border:1px solid #ffffffb3;color:#fff;white-
 header .dark:hover{background:#fff;color:var(--ink)}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#071c3e;color:white}
 .hero-photos,.hero-shade{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.hero-photos{background:#071c3e}
-.hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:0;transition:opacity 900ms ease}
+.hero-photos{background:#071c3e;overflow:hidden}
+.hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:0;transform:rotate(var(--hero-level,-.7deg)) scale(1.045);transition:opacity 900ms ease}
 .hero-slide.is-active{opacity:1}
-.hero-slide[src="hero-guest-team.webp"]{object-position:50% 34%}
-.hero-slide[src="hero-activation.webp"]{object-position:50% 31%}
+.hero-slide[src="hero-team-front.webp"]{object-position:50% 20%;--hero-level:-.6deg}
+.hero-slide[src="hero-activation.webp"]{object-position:50% 31%;--hero-level:-.7deg}
 .hero-shade{background:linear-gradient(180deg,rgba(2,12,28,.87) 0%,rgba(2,12,28,.18) 19%,transparent 39%,rgba(2,12,28,.28) 75%,rgba(2,12,28,.83) 100%),linear-gradient(90deg,rgba(3,14,37,.95) 0%,rgba(3,14,37,.89) 20%,rgba(3,14,37,.69) 39%,rgba(3,14,37,.24) 62%,rgba(3,14,37,.03) 100%)}
 .hero-body{min-height:clamp(680px,91svh,960px);position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:145px 0 112px}
 .hero .intro{max-width:650px;width:62%;padding:0}
@@ -133,7 +133,7 @@ header a:focus-visible,header button:focus-visible,.hero a:focus-visible,.hero b
  header nav.open{top:76px;background:#071c3e;border-bottom:1px solid #ffffff30;padding:24px 6% 30px;z-index:9}
  .hero-photos{bottom:auto;height:clamp(290px,91vw,570px)}
  .hero-slide{object-position:50% 55%}
- .hero-slide[src="hero-guest-team.webp"]{object-position:50% 46%}
+ .hero-slide[src="hero-team-front.webp"]{object-position:50% 30%}
  .hero-slide[src="hero-activation.webp"]{object-position:50% 46%}
  .hero-shade{background:linear-gradient(180deg,rgba(3,14,36,.8) 0px,rgba(3,14,36,.26) 100px,rgba(3,14,36,.05) 155px,rgba(7,28,62,.25) 215px,#071c3e clamp(290px,91vw,570px),#071c3e 100%)}
  .hero-body{min-height:0;justify-content:flex-end;align-items:stretch;padding:clamp(246px,68vw,455px) 0 26px}
@@ -249,3 +249,9 @@ dialog img{width:auto;max-width:94vw;max-height:85svh;object-fit:contain}
 dialog button{z-index:1}
 
 @media(max-width:760px){.whatsapp-float.booking-in-view{visibility:hidden;pointer-events:none}}
+
+
+/* In-page calls to action point down to their sections; submission moves forward. */
+.cta-arrow{display:inline-grid;place-items:center;flex:none;font:normal 20px/1 Arial,sans-serif}
+.btn .cta-arrow,.more .cta-arrow{font-size:20px;line-height:1}
+@media(max-width:380px){header .btn .cta-arrow{display:inline-grid;font-size:17px}.hero .actions{gap:11px}.hero .actions .btn{gap:8px;padding:0 12px}.hero .actions .more{gap:5px}}
