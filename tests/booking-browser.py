@@ -32,14 +32,16 @@ with sync_playwright() as p:
     gallery_sources=page.locator('#work figure img').evaluate_all('(images)=>images.map(i=>i.getAttribute("src"))')
     assert len(gallery_sources)==18 and len(set(gallery_sources))==18
     assert not set(hero_sources)&set(gallery_sources)
+    assert hero_sources[1]=='hero-guest-team.webp'
+    assert page.locator('.hero-slide').nth(1).evaluate('(img)=>getComputedStyle(img).objectFit==="cover" && getComputedStyle(img).transform==="none"')
     assert page.locator('#work .gallery-group').first.locator('figure').count()==8
-    assert page.locator('.social-links a').count()==3
-    assert page.locator('.social-links a').evaluate_all('(links)=>links.map(a=>a.href)')==['https://www.instagram.com/zayelleventures/','https://www.facebook.com/zayelleventures/','https://www.tiktok.com/@zayelleventures']
+    assert page.locator('.social-links a').count()==2
+    assert page.locator('.social-links a').evaluate_all('(links)=>links.map(a=>a.href)')==['https://www.instagram.com/zayelleventures/','https://www.tiktok.com/@zayelleventures']
     page.locator('img').evaluate_all('(images)=>images.forEach(i=>i.loading="eager")')
     page.wait_for_function('''()=>[...document.querySelectorAll(".hero-slide,#work figure img")].every(i=>i.complete && i.naturalWidth>0)''')
     for slide in range(3):
      assert page.locator('.hero-slide.is-active').get_attribute('src')==hero_sources[slide]
-     if width in [1440,390]:
+     if width in [1440,390] or (width==320 and slide==1):
       page.locator('.hero').screenshot(path=artifacts/f'hero-{width}-{slide+1}.png')
      page.locator('#nextSlide').click()
     if width in [1440,390]:
