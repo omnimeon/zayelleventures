@@ -53,6 +53,13 @@ dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close();
 /* Truehost accepts POST requests; the static GitHub Pages preview prepares an email instead. */
 const bookingForm = select('#bookingForm');
 if (bookingForm) {
+  const floatingContact = select('.whatsapp-float');
+  if (floatingContact && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      floatingContact.classList.toggle('booking-in-view', entries[0].isIntersecting);
+    });
+    observer.observe(select('#booking'));
+  }
   const preview = location.hostname.endsWith('.github.io') || location.protocol === 'file:';
   const sendPanel = select('#bookingSend');
   const sendEmail = select('#bookingEmail');

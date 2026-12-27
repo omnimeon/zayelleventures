@@ -43,8 +43,16 @@ with sync_playwright() as p:
       page.locator('.hero').screenshot(path=artifacts/f'hero-{width}-{slide+1}.png')
      page.locator('#nextSlide').click()
     if width in [1440,390]:
-     page.locator('#work .gallery-group').first.screenshot(path=artifacts/f'activations-{width}.png')
-     page.locator('#work .gallery-group').last.screenshot(path=artifacts/f'events-{width}.png')
+     for group_index, label in enumerate(['activations','events']):
+      group=page.locator('#work .gallery-group').nth(group_index)
+      group.locator('img').evaluate_all('(images)=>Promise.all(images.map(i=>i.decode()))')
+      height=group.evaluate('(el)=>Math.ceil(el.getBoundingClientRect().height)+40')
+      page.set_viewport_size({'width':width,'height':max(900,height)})
+      group.scroll_into_view_if_needed()
+      group.evaluate('(el)=>el.scrollIntoView({block:"start",behavior:"instant"})')
+      page.wait_for_timeout(450)
+      group.screenshot(path=artifacts/f'{label}-{width}.png')
+     page.set_viewport_size({'width':width,'height':900})
     page.locator('#work figure button').first.click()
     page.locator('dialog[open]').wait_for(state='attached')
     page.wait_for_function('()=>document.querySelector("dialog img").naturalWidth > 0')
