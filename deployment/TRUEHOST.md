@@ -1,0 +1,13 @@
+# Truehost booking deployment
+
+The GitHub Pages preview prepares an email for the visitor to send. The live site uses a same-origin PHP endpoint and authenticated SMTP. WhatsApp remains a separate contact link. The fixed recipient is **zayelleventuresltd@gmail.com**; the customer's supplied email is Reply-To, never the sender.
+
+## Set up on Truehost (cPanel)
+1. Choose PHP 8.1 or newer with OpenSSL. Enable HTTPS. Upload the existing website (index.html, JS, CSS, images, api/booking.php) to the domain's document root. Do not upload the deployment or tests directories. Remove the preview `noindex` meta tag when the client approves indexing.
+2. Create a dedicated domain mailbox (for example bookings@your-domain) in cPanel. Note the authenticated SMTP host/port from Connect Devices (465 SSL/TLS or 587 STARTTLS). Enable/verify SPF and DKIM for the domain.
+3. Create a directory named `zayelle-booking` OUTSIDE the document root, with permissions 0700. For a standard /home/account/public_html site, this is /home/account/zayelle-booking. In that directory run `composer require phpmailer/phpmailer:^6.10` (or install via Composer locally and transfer the private vendor directory).
+4. Copy booking-config.example.php into that private directory as config.php; chmod 0600. Fill the exact HTTPS site origin(s), SMTP host, port, username and password. Generate a random rate-limit key with `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'`. Keep the filled config, vendor directory and rate-limit file outside the public root. For a different document-root layout, set the PHP environment variable ZAYELLE_BOOKING_CONFIG to the private config's absolute path or change the fallback path in api/booking.php. Never commit credentials.
+5. Ensure PHP's process can write the private directory. The endpoint stores only hashed IP keys and submission timestamps for rate limits (5 per IP per 15 minutes, global 60 per hour). The enquiry contents are not stored in a database. The hosting platform and email provider may retain their normal logs and mail copies.
+6. Visit the actual HTTPS website, submit a designated test enquiry with client approval, check both inbox and spam folder for the recipient, and confirm Reply-To works. The page must show success only after SMTP accepts the message; an acceptance is not a guarantee of inbox delivery. Validate invalid input, error reporting, and mobile layout. Keep display_errors disabled in production.
+
+No SMTP credentials are required for the public GitHub preview. Until the domain/hosting and mailbox are connected, actual automatic delivery is not active.

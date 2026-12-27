@@ -1,0 +1,21 @@
+name: Booking backend tests
+on:
+  push:
+    paths: ['api/**', 'tests/booking-test.php', '.github/workflows/booking-backend.yml']
+  pull_request:
+    paths: ['api/**', 'tests/booking-test.php', '.github/workflows/booking-backend.yml']
+permissions:
+  contents: read
+jobs:
+  booking:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check PHP syntax
+        run: |
+          php --version
+          php -l api/booking.php
+          php -l deployment/booking-config.example.php
+          php -l tests/booking-test.php
+      - name: Run booking validation and mocked delivery tests
+        run: php tests/booking-test.php

@@ -49,61 +49,97 @@ document.querySelectorAll('figure button').forEach(b => {
 });
 dialog.onclick = () => dialog.close();
 
-/* Prepare an enquiry locally; clients choose a channel and send in their own app. */
+/* Truehost accepts POST requests; the static GitHub Pages preview prepares an email instead. */
 const bookingForm = select('#bookingForm');
 if (bookingForm) {
+  const preview = location.hostname.endsWith('.github.io') || location.protocol === 'file:';
   const sendPanel = select('#bookingSend');
-  const sendWa = select('#bookingWhatsApp');
   const sendEmail = select('#bookingEmail');
   const status = select('#bookingStatus');
+  const buttonLabel = select('#bookingButtonLabel');
+  const submit = bookingForm.querySelector('button[type=submit]');
   const dateInput = bookingForm.elements.date;
   const phoneInput = bookingForm.elements.phone;
   const todayParts = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const part = name => todayParts.find(p => p.type === name).value;
   dateInput.min = [part('year'),part('month'),part('day')].join('-');
-  function invalidatePreparedRequest() {
+  if (preview) {
+    select('.booking-description').textContent = 'Fill in your details, then send the prepared request through your email app.';
+    buttonLabel.textContent = 'Prepare booking request';
+  }
+  const idleLabel = buttonLabel.textContent;
+  function showStatus(message, state = '') {
+    status.textContent = message;
+    status.dataset.state = state;
+  }
+  function clearPreparedRequest() {
     sendPanel.hidden = true;
-    sendWa.removeAttribute('href');
     sendEmail.removeAttribute('href');
-    status.textContent = '';
+    showStatus('');
   }
   bookingForm.addEventListener('input', () => {
     phoneInput.setCustomValidity('');
-    invalidatePreparedRequest();
+    clearPreparedRequest();
   });
-  bookingForm.addEventListener('change', invalidatePreparedRequest);
-  bookingForm.addEventListener('submit', e => {
+  bookingForm.addEventListener('change', clearPreparedRequest);
+  bookingForm.addEventListener('submit', async e => {
     e.preventDefault();
+    if (submit.disabled) return;
     const fields = Object.fromEntries(new FormData(bookingForm).entries());
     const value = name => String(fields[name] || '').trim();
     const phone = value('phone');
     const digits = phone.replace(/\D/g, '');
-    if (digits.length < 7 || digits.length > 15 || /[a-z]/i.test(phone)) {
+    if (digits.length < 7 || digits.length > 15 || !/^\+?[0-9 .()\-]+$/.test(phone)) {
       phoneInput.setCustomValidity('Please enter a valid phone number.');
       phoneInput.reportValidity();
       return;
     }
     if (!bookingForm.reportValidity()) return;
-    const eventDate = new Intl.DateTimeFormat('en-KE', {year:'numeric',month:'long',day:'numeric',timeZone:'Africa/Nairobi'}).format(new Date(value('date')+'T12:00:00+03:00'));
-    const message = [
-      'Hello Zayelle Ventures, I would like to enquire about booking your services.',
-      '',
-      'Name: '+value('name'),
-      'Phone: '+phone,
-      'Email: '+value('email'),
-      'Service: '+value('service'),
-      'Event date: '+eventDate,
-      'Event location: '+value('location'),
-      'Expected guests: '+(value('guests') || 'To be confirmed'),
-      'Additional requirements: '+(value('notes') || 'None'),
-      '',
-      'Please confirm availability and advise on the next steps. Thank you.'
-    ].join('\n');
-    sendWa.href = 'https://wa.me/254701635074?text='+encodeURIComponent(message);
-    sendEmail.href = 'mailto:zayelleventuresltd@gmail.com?subject='+encodeURIComponent('Booking enquiry – '+value('service'))+'&body='+encodeURIComponent(message.replace(/\n/g,'\r\n'));
-    status.textContent = 'Your request is ready. Open WhatsApp or your email app and tap Send. You can use both channels.';
-    sendPanel.hidden = false;
-    sendWa.focus({preventScroll:true});
-    sendPanel.scrollIntoView({block:'nearest',behavior:motion.matches?'instant':'smooth'});
+    clearPreparedRequest();
+    if (preview) {
+      const eventDate = new Intl.DateTimeFormat('en-KE', {year:'numeric',month:'long',day:'numeric',timeZone:'Africa/Nairobi'}).format(new Date(value('date')+'T12:00:00+03:00'));
+      const message = [
+        'Hello Zayelle Ventures, I would like to enquire about booking your services.',
+        '', 'Name: '+value('name'), 'Phone: '+phone, 'Email: '+value('email'),
+        'Service: '+value('service'), 'Event date: '+eventDate, 'Event location: '+value('location'),
+        'Expected guests: '+(value('guests') || 'To be confirmed'),
+        'Additional requirements: '+(value('notes') || 'None'),
+        '', 'Please confirm availability and advise on the next steps. Thank you.'
+      ].join('\r\n');
+      sendEmail.href = 'mailto:zayelleventuresltd@gmail.com?subject='+encodeURIComponent('Booking enquiry – '+value('service'))+'&body='+encodeURIComponent(message);
+      showStatus('Your email is ready. Open your email app and tap Send to complete your enquiry.');
+      sendPanel.hidden = false;
+      sendEmail.focus({preventScroll:true});
+      sendPanel.scrollIntoView({block:'nearest',behavior:motion.matches?'instant':'smooth'});
+      return;
+    }
+
+    submit.disabled = true;
+    bookingForm.setAttribute('aria-busy','true');
+    buttonLabel.textContent = 'Submitting…';
+    const inputs = [...bookingForm.querySelectorAll('input,select,textarea')];
+    inputs.forEach(input => input.disabled = true);
+    showStatus('Sending your enquiry…');
+    try {
+      const response = await fetch(bookingForm.action, {
+        method:'POST', credentials:'same-origin', redirect:'error', cache:'no-store',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(fields), signal:AbortSignal.timeout(30000)
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) {
+        showStatus(typeof result.message === 'string' ? result.message : 'We could not send your enquiry. Please try again or email us directly.', 'error');
+        return;
+      }
+      bookingForm.reset();
+      showStatus('Thank you! Your booking enquiry has been submitted. Our team will get back to you to confirm availability.', 'success');
+    } catch (_) {
+      showStatus('We could not confirm your submission. Please email us directly or try again.', 'error');
+    } finally {
+      inputs.forEach(input => input.disabled = false);
+      submit.disabled = false;
+      buttonLabel.textContent = idleLabel;
+      bookingForm.removeAttribute('aria-busy');
+    }
   });
 }
