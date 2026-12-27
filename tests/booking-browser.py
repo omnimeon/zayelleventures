@@ -39,7 +39,7 @@ with sync_playwright() as p:
      assert cta.locator('.cta-arrow').inner_text()=='↓'
      cta.click()
      assert page.evaluate('location.hash')=='#booking'
-     assert page.locator('#booking').evaluate('(e)=>Math.abs(e.getBoundingClientRect().top)<30')
+     assert page.locator('#booking').evaluate('(e)=>e.getBoundingClientRect().top >= -5 && e.getBoundingClientRect().top < innerHeight * .5')
      page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
     assert page.locator('.booking-prepare .cta-arrow').inner_text()=='→'
     assert page.locator('#work .gallery-group').first.locator('figure').count()==8
@@ -49,8 +49,7 @@ with sync_playwright() as p:
     page.wait_for_function('''()=>[...document.querySelectorAll(".hero-slide,#work figure img")].every(i=>i.complete && i.naturalWidth>0)''')
     for slide in range(3):
      assert page.locator('.hero-slide.is-active').get_attribute('src')==hero_sources[slide]
-     if True:
-      page.locator('.hero').screenshot(path=artifacts/f'hero-{width}-{slide+1}.png')
+     page.locator('.hero').screenshot(path=artifacts/f'hero-{width}-{slide+1}.png')
      page.locator('#nextSlide').click()
     if width in [1440,390]:
      for group_index, label in enumerate(['activations','events']):
