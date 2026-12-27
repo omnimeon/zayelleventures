@@ -47,8 +47,12 @@ with sync_playwright() as p:
     assert page.locator('.social-links a').evaluate_all('(links)=>links.map(a=>a.href)')==['https://www.instagram.com/zayelleventures/','https://www.tiktok.com/@zayelleventures']
     page.locator('img').evaluate_all('(images)=>images.forEach(i=>i.loading="eager")')
     page.wait_for_function('''()=>[...document.querySelectorAll(".hero-slide,#work figure img")].every(i=>i.complete && i.naturalWidth>0)''')
+    page.locator('.hero-slide').evaluate_all('(images)=>Promise.all(images.map(i=>i.decode()))')
+    page.mouse.move(width//2,0)
     for slide in range(3):
      assert page.locator('.hero-slide.is-active').get_attribute('src')==hero_sources[slide]
+     page.locator('.hero-slide.is-active').evaluate('(img)=>img.decode()')
+     page.wait_for_timeout(300)
      page.locator('.hero').screenshot(path=artifacts/f'hero-{width}-{slide+1}.png')
      page.locator('#nextSlide').click()
     if width in [1440,390]:
