@@ -133,7 +133,7 @@ header a:focus-visible,header button:focus-visible,.hero a:focus-visible,.hero b
  header nav.open{top:76px;background:#071c3e;border-bottom:1px solid #ffffff30;padding:24px 6% 30px;z-index:9}
  .hero-photos{bottom:auto;height:clamp(290px,91vw,570px)}
  .hero-slide{object-position:50% 55%}
- .hero-slide[src="hero-team-front.webp"]{object-position:50% 30%}
+ .hero-slide[src="hero-team-front.webp"]{object-position:50% 0%}
  .hero-slide[src="hero-activation.webp"]{object-position:50% 46%}
  .hero-shade{background:linear-gradient(180deg,rgba(3,14,36,.8) 0px,rgba(3,14,36,.26) 100px,rgba(3,14,36,.05) 155px,rgba(7,28,62,.25) 215px,#071c3e clamp(290px,91vw,570px),#071c3e 100%)}
  .hero-body{min-height:0;justify-content:flex-end;align-items:stretch;padding:clamp(246px,68vw,455px) 0 26px}
