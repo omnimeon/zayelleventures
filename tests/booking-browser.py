@@ -9,7 +9,7 @@ artifacts=root/'qa-artifacts'; artifacts.mkdir(exist_ok=True)
 date=(datetime.now(ZoneInfo('Africa/Nairobi'))+timedelta(days=2)).date().isoformat()
 with sync_playwright() as p:
  browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
- for width in [1440,390,320]:
+ for width in [1440,1024,390,320]:
   for preview in [True,False]:
    page=browser.new_page(viewport={'width':width,'height':900}, reduced_motion='reduce')
    error=[]; calls=[]; fail=[True]
@@ -33,7 +33,8 @@ with sync_playwright() as p:
     assert len(gallery_sources)==18 and len(set(gallery_sources))==18
     assert not set(hero_sources)&set(gallery_sources)
     assert hero_sources[1]=='hero-client-ushers.webp'
-    assert page.locator('.hero-slide').evaluate_all('(imgs)=>imgs.every(img=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);const roll=Math.atan2(m.b,m.a)*180/Math.PI;return s.objectFit==="cover" && Math.abs(roll)<1})')
+    assert page.locator('.hero-slide').nth(1).evaluate('(img)=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);return s.objectFit==="contain" && Math.abs(Math.hypot(m.a,m.b)-1)<.001 && Math.abs(Math.atan2(m.b,m.a)*180/Math.PI+.45)<.05}')
+    assert page.locator('.hero-slide').evaluate_all('(imgs)=>imgs.every(img=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);const roll=Math.atan2(m.b,m.a)*180/Math.PI;return s.objectFit===(img.src.endsWith("hero-client-ushers.webp")?"contain":"cover") && Math.abs(roll)<1})')
     for selector in ['header a[href="#booking"]','.hero a[href="#booking"]']:
      cta=page.locator(selector)
      assert cta.locator('.cta-arrow').inner_text()=='↓'
