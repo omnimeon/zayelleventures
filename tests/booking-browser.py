@@ -32,8 +32,8 @@ with sync_playwright() as p:
     gallery_sources=page.locator('#work figure img').evaluate_all('(images)=>images.map(i=>i.getAttribute("src"))')
     assert len(gallery_sources)==18 and len(set(gallery_sources))==18
     assert not set(hero_sources)&set(gallery_sources)
-    assert hero_sources[1]=='hero-team-front.webp'
-    assert page.locator('.hero-slide').evaluate_all('(imgs)=>imgs.every(img=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);const roll=Math.atan2(m.b,m.a)*180/Math.PI;return s.objectFit==="cover" && Math.abs(roll)<1 && Math.abs(roll)>0.2})')
+    assert hero_sources[1]=='hero-client-ushers.webp'
+    assert page.locator('.hero-slide').evaluate_all('(imgs)=>imgs.every(img=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);const roll=Math.atan2(m.b,m.a)*180/Math.PI;return s.objectFit==="cover" && Math.abs(roll)<1})')
     for selector in ['header a[href="#booking"]','.hero a[href="#booking"]']:
      cta=page.locator(selector)
      assert cta.locator('.cta-arrow').inner_text()=='↓'
@@ -43,8 +43,23 @@ with sync_playwright() as p:
      page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
     assert page.locator('.booking-prepare .cta-arrow').inner_text()=='→'
     assert page.locator('#work .gallery-group').first.locator('figure').count()==8
-    assert page.locator('.social-links a').count()==2
-    assert page.locator('.social-links a').evaluate_all('(links)=>links.map(a=>a.href)')==['https://www.instagram.com/zayelleventures/','https://www.tiktok.com/@zayelleventures']
+    assert page.locator('.social-links a').count()==3
+    assert page.locator('.social-links a').evaluate_all('(links)=>links.map(a=>a.href)')==['https://www.instagram.com/zayelleventures/','https://www.facebook.com/profile.php?id=61575104482711','https://www.tiktok.com/@zayelleventures']
+    assert page.locator('#services h2').inner_text()=='How can we support your next experience?'
+    assert 'translation services' in page.locator('#about p').first.inner_text()
+    assert page.locator('#about p').nth(1).inner_text()=='Founded by Patricia Chika, Zayelle Ventures is built on over a decade of industry experience, delivering exceptional event and hospitality solutions while championing youth empowerment through skills development and professional growth.'
+    assert 'Brighter Monday Mall activation' in page.locator('figure:has(img[src="activation-promotion.webp"]) figcaption').inner_text()
+    assert page.locator('nav .mobile-contact').is_hidden()
+    if width<=760:
+     page.locator('#menu').click()
+     cta=page.locator('nav .mobile-contact')
+     assert cta.is_visible() and 'Contact Us' in cta.inner_text()
+     page.locator('header').screenshot(path=artifacts/f'menu-{width}.png')
+     cta.click()
+     assert page.evaluate('location.hash')=='#contact'
+     assert page.locator('#menu').get_attribute('aria-expanded')=='false'
+     assert page.locator('#contact').evaluate('(e)=>Math.abs(e.getBoundingClientRect().top)<30')
+     page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
     page.locator('img').evaluate_all('(images)=>images.forEach(i=>i.loading="eager")')
     page.wait_for_function('''()=>[...document.querySelectorAll(".hero-slide,#work figure img")].every(i=>i.complete && i.naturalWidth>0)''')
     page.locator('.hero-slide').evaluate_all('(images)=>Promise.all(images.map(i=>i.decode()))')
@@ -55,6 +70,12 @@ with sync_playwright() as p:
      page.wait_for_timeout(300)
      page.locator('.hero').screenshot(path=artifacts/f'hero-{width}-{slide+1}.png')
      page.locator('#nextSlide').click()
+    if width==1440:
+     page.locator('#slideToggle').click()
+     page.wait_for_function("document.querySelector('#count').textContent==='02'", timeout=5500)
+     page.locator('#slideToggle').click()
+     assert page.locator('#slideToggle').get_attribute('aria-label')=='Play slideshow'
+     page.locator('#prevSlide').click()
     if width in [1440,390]:
      for group_index, label in enumerate(['activations','events']):
       group=page.locator('#work .gallery-group').nth(group_index)

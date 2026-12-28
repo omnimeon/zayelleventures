@@ -10,7 +10,7 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') toggle(false); 
 const slides = [...document.querySelectorAll('.hero-slide')];
 const toggleButton = select('#slideToggle');
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const interval = 6500;
+const interval = 4500;
 let page = 0;
 let playing = !motion.matches;
 let timer;
