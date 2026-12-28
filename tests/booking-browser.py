@@ -33,8 +33,9 @@ with sync_playwright() as p:
     assert len(gallery_sources)==18 and len(set(gallery_sources))==18
     assert not set(hero_sources)&set(gallery_sources)
     assert hero_sources[1]=='hero-client-ushers.webp'
-    assert page.locator('.hero-slide').nth(1).evaluate('(img)=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);return s.objectFit==="contain" && Math.abs(Math.hypot(m.a,m.b)-1)<.001 && Math.abs(Math.atan2(m.b,m.a)*180/Math.PI+.45)<.05}')
-    assert page.locator('.hero-slide').evaluate_all('(imgs)=>imgs.every(img=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);const roll=Math.atan2(m.b,m.a)*180/Math.PI;return s.objectFit===(img.src.endsWith("hero-client-ushers.webp")?"contain":"cover") && Math.abs(roll)<1})')
+    assert page.locator('.hero-slide').nth(1).evaluate('(img)=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);return s.objectFit==="cover" && Math.abs(Math.hypot(m.a,m.b)-1)<.001 && Math.abs(Math.atan2(m.b,m.a)*180/Math.PI+.45)<.05}')
+    assert page.locator('.hero-slide').evaluate_all('(imgs)=>imgs.every(img=>{const s=getComputedStyle(img);const m=new DOMMatrix(s.transform);const roll=Math.atan2(m.b,m.a)*180/Math.PI;return s.objectFit==="cover" && Math.abs(roll)<1})')
+    assert page.locator('.hero-slide').nth(1).evaluate('(img)=>{const p=img.parentElement.getBoundingClientRect();const r=img.getBoundingClientRect();return Math.abs((r.left+r.right)/2-(p.left+p.right)/2)<2}')
     for selector in ['header a[href="#booking"]','.hero a[href="#booking"]']:
      cta=page.locator(selector)
      assert cta.locator('.cta-arrow').inner_text()=='↓'
