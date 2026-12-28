@@ -95,7 +95,7 @@ header .dark:hover{background:#fff;color:var(--ink)}
 .hero-photos{background:#071c3e;overflow:hidden}
 .hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:0;transform:rotate(var(--hero-level,-.7deg)) scale(1.045);transition:opacity 900ms ease}
 .hero-slide.is-active{opacity:1}
-.hero-slide[src="hero-client-ushers.webp"]{object-position:50% 31%;--hero-level:0deg;transform:none}
+.hero-slide[src="hero-client-ushers.webp"]{object-position:50% 43%;--hero-level:0deg;transform:none}
 .hero-slide[src="hero-activation.webp"]{object-position:50% 31%;--hero-level:.45deg}
 .hero-shade{background:linear-gradient(180deg,rgba(2,12,28,.87) 0%,rgba(2,12,28,.18) 19%,transparent 39%,rgba(2,12,28,.28) 75%,rgba(2,12,28,.83) 100%),linear-gradient(90deg,rgba(3,14,37,.95) 0%,rgba(3,14,37,.89) 20%,rgba(3,14,37,.69) 39%,rgba(3,14,37,.24) 62%,rgba(3,14,37,.03) 100%)}
 .hero-body{min-height:clamp(680px,91svh,960px);position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:145px 0 112px}
@@ -259,3 +259,6 @@ dialog button{z-index:1}
 /* Contact action in the expanded mobile menu, hidden on desktop. */
 header nav .mobile-contact{display:none}
 @media(max-width:760px){header nav.open .mobile-contact{display:flex;justify-content:space-between;width:100%;height:49px;padding:0 18px;margin-top:5px;background:var(--gold);color:var(--ink);text-shadow:none}header nav.open .mobile-contact:hover{background:white;color:var(--ink)}}
+
+/* Preserve faces in the supplied three-person photograph on wider screens. */
+@media(min-width:761px){.hero:has(.hero-slide[src="hero-client-ushers.webp"].is-active) .hero-shade{background:linear-gradient(180deg,rgba(2,12,28,.82) 0%,rgba(2,12,28,.05) 22%,transparent 56%,rgba(2,12,28,.65) 100%),linear-gradient(90deg,rgba(3,14,37,.84) 0%,rgba(3,14,37,.68) 22%,rgba(3,14,37,.52) 43%,rgba(3,14,37,.18) 66%,rgba(3,14,37,.04) 100%)}}

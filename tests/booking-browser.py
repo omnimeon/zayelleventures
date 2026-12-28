@@ -54,7 +54,7 @@ with sync_playwright() as p:
      page.locator('#menu').click()
      cta=page.locator('nav .mobile-contact')
      assert cta.is_visible() and 'Contact Us' in cta.inner_text()
-     page.locator('header').screenshot(path=artifacts/f'menu-{width}.png')
+     page.screenshot(path=artifacts/f'menu-{width}.png')
      cta.click()
      assert page.evaluate('location.hash')=='#contact'
      assert page.locator('#menu').get_attribute('aria-expanded')=='false'
