@@ -268,3 +268,24 @@ header nav .mobile-contact{display:none}
  .hero-slide[src="hero-client-ushers.webp"]{inset:0 auto 0 50%;width:min(100%,calc(clamp(680px,91svh,960px) * 1.33));height:100%;max-width:100%;object-position:center 27%;transform:translateX(-50%) rotate(var(--hero-level));mask-image:linear-gradient(90deg,transparent 0%,#000 4%,#000 96%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 4%,#000 96%,transparent 100%)}
  .hero:has(.hero-slide[src="hero-client-ushers.webp"].is-active) .hero-shade{background:linear-gradient(180deg,rgba(2,12,28,.82) 0%,rgba(2,12,28,.08) 20%,transparent 56%,rgba(2,12,28,.62) 100%),linear-gradient(90deg,rgba(3,14,37,.86) 0%,rgba(3,14,37,.68) 22%,rgba(3,14,37,.52) 43%,rgba(3,14,37,.18) 66%,rgba(3,14,37,.04) 100%)}
 }
+
+/* Side-by-side desktop header CTAs; retain the existing mobile menu action. */
+header .header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+header .header-actions .btn{height:46px;white-space:nowrap;padding:0 20px;gap:12px}
+header .header-actions .desktop-contact{background:var(--gold);color:var(--ink)}
+header .header-actions .desktop-contact:hover{background:white;color:var(--ink)}
+@media(min-width:761px) and (max-width:1000px){
+ header .bar{gap:10px}
+ header .brand{font-size:18px;gap:7px;letter-spacing:2px}
+ header .brand small{font-size:8px;letter-spacing:4px}
+ header .brand img{width:52px;height:40px}
+ header nav{gap:14px;font-size:14px}
+ header .header-actions{gap:8px}
+ header .header-actions .btn{font-size:13px;padding:0 12px;gap:8px;height:42px}
+}
+@media(max-width:760px){
+ header .header-actions{margin-left:auto;gap:0}
+ header .header-actions .desktop-contact{display:none}
+ header .header-actions .dark{height:38px;min-height:38px;font-size:12px;padding:0 12px;gap:7px;margin-left:0}
+}
+@media(max-width:380px){header .header-actions .dark{padding:0 10px}}

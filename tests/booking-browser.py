@@ -52,6 +52,23 @@ with sync_playwright() as p:
     assert page.locator('#about p').nth(1).inner_text()=='Founded by Patricia Chika, Zayelle Ventures is built on over a decade of industry experience, delivering exceptional event and hospitality solutions while championing youth empowerment through skills development and professional growth.'
     assert 'Brighter Monday Mall activation' in page.locator('figure:has(img[src="activation-promotion.webp"]) figcaption').inner_text()
     assert page.locator('nav .mobile-contact').is_hidden()
+    desktop_contact=page.locator('header .desktop-contact')
+    if width>760:
+     assert desktop_contact.is_visible() and 'Contact Us' in desktop_contact.inner_text()
+     assert desktop_contact.get_attribute('href')=='#contact'
+     assert page.locator('header .header-actions').evaluate('(el)=>{const a=el.children[0].getBoundingClientRect(),b=el.children[1].getBoundingClientRect(),n=document.querySelector("header nav").getBoundingClientRect();return b.left>=a.right && Math.abs(a.top-b.top)<1 && n.right<=a.left && b.right<=innerWidth}')
+     page.locator('header').screenshot(path=artifacts/f'desktop-header-{width}.png')
+     desktop_contact.click()
+     assert page.evaluate('location.hash')=='#contact'
+     assert page.locator('#contact').evaluate('(e)=>Math.abs(e.getBoundingClientRect().top)<30')
+     page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+     if width==1024:
+      page.set_viewport_size({'width':768,'height':900})
+      assert page.locator('header .header-actions').evaluate('(el)=>{const a=el.children[0].getBoundingClientRect(),b=el.children[1].getBoundingClientRect(),n=document.querySelector("header nav").getBoundingClientRect(),brand=document.querySelector("header .brand").getBoundingClientRect();return b.left>=a.right && n.right<=a.left && brand.right<=n.left && b.right<=innerWidth}')
+      page.locator('header').screenshot(path=artifacts/'desktop-header-768.png')
+      page.set_viewport_size({'width':width,'height':900})
+    else:
+     assert desktop_contact.is_hidden()
     if width<=760:
      page.locator('#menu').click()
      cta=page.locator('nav .mobile-contact')
