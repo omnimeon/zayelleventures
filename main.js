@@ -50,7 +50,7 @@ document.querySelectorAll('figure button').forEach(b => {
 dialog.querySelector('button').onclick = () => dialog.close();
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 
-/* Truehost accepts POST requests; the static GitHub Pages preview prepares an email instead. */
+/* PHP-capable hosting accepts POST requests; static deployments prepare an email instead. */
 const bookingForm = select('#bookingForm');
 if (bookingForm) {
   const floatingContact = select('.whatsapp-float');
@@ -60,7 +60,7 @@ if (bookingForm) {
     });
     observer.observe(select('#booking'));
   }
-  const preview = location.hostname.endsWith('.github.io') || location.protocol === 'file:';
+  const preview = document.documentElement.dataset.bookingMode === 'email-draft' || location.hostname.endsWith('.github.io') || location.protocol === 'file:';
   const sendPanel = select('#bookingSend');
   const sendEmail = select('#bookingEmail');
   const status = select('#bookingStatus');

@@ -1,0 +1,7 @@
+# Build output and local secrets
+/dist/
+/.wrangler/
+/node_modules/
+.env*
+.dev.vars*
+/qa-artifacts/
