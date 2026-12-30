@@ -21,7 +21,7 @@ function req(data=good, overrides={}) {
 test('success: fixed business inbox, reply-to visitor, subject and every field',async()=>{
   const r=await worker.fetch(req(),baseEnv()); assert.equal(r.status,200);
   assert.equal((await r.json()).ok,true);
-  assert.equal(sent.to,'zayelleventuresltd@gmail.com'); assert.equal(sent.from.email,'info@zayelleventures.com');
+  assert.equal(sent.to,'adminzayelle@gmail.com'); assert.equal(sent.from.email,'info@zayelleventures.com');
   assert.equal(sent.replyTo,good.email); assert.match(sent.subject,/Brand activations/);
   for(const val of [good.name,good.organisation,good.email,good.phone,good.service,good.location,good.personnel]) assert.ok(sent.text.includes(val));
 });
