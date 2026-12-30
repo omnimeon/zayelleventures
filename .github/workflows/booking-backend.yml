@@ -1,9 +1,9 @@
 name: Booking backend tests
 on:
   push:
-    paths: ['api/**', 'tests/booking-test.php', 'tests/booking-browser.py', 'index.html', 'main.js', 'style.css', '.github/workflows/booking-backend.yml']
+    paths: ['api/**', 'worker.mjs', 'worker.test.mjs', 'wrangler.jsonc', 'build-static.mjs', 'tests/booking-test.php', 'tests/booking-browser.py', 'index.html', 'main.js', 'style.css', '.github/workflows/booking-backend.yml']
   pull_request:
-    paths: ['api/**', 'tests/booking-test.php', 'tests/booking-browser.py', 'index.html', 'main.js', 'style.css', '.github/workflows/booking-backend.yml']
+    paths: ['api/**', 'worker.mjs', 'worker.test.mjs', 'wrangler.jsonc', 'build-static.mjs', 'tests/booking-test.php', 'tests/booking-browser.py', 'index.html', 'main.js', 'style.css', '.github/workflows/booking-backend.yml']
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,8 @@ jobs:
           php -l tests/booking-test.php
       - name: Run booking validation and mocked delivery tests
         run: php tests/booking-test.php
+      - name: Test Cloudflare worker validation and delivery
+        run: node --test worker.test.mjs
       - name: Install browser test dependencies
         run: |
           python -m pip install playwright
@@ -31,3 +33,4 @@ jobs:
         with:
           name: booking-preview
           path: qa-artifacts/
+
