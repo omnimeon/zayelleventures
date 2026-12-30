@@ -1,5 +1,5 @@
 const ORIGINS = new Set(['https://zayelleventures.com', 'https://www.zayelleventures.com']);
-const RECIPIENT = 'zayelleventuresltd@gmail.com';
+const RECIPIENT = 'adminzayelle@gmail.com';
 const SENDER = 'info@zayelleventures.com';
 const MAX_BYTES = 12288;
 const SERVICES = new Set([

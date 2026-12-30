@@ -38,7 +38,7 @@
   "send_email": [
     {
       "name": "BOOKING_EMAIL",
-      "destination_address": "zayelleventuresltd@gmail.com"
+      "destination_address": "adminzayelle@gmail.com"
     }
   ],
   "ratelimits": [
@@ -63,7 +63,7 @@
     "send_email": [
       {
         "name": "BOOKING_EMAIL",
-        "destination_address": "zayelleventuresltd@gmail.com"
+        "destination_address": "adminzayelle@gmail.com"
       }
     ],
     "ratelimits": [
