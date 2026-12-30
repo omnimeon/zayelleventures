@@ -50,7 +50,7 @@ document.querySelectorAll('figure button').forEach(b => {
 dialog.querySelector('button').onclick = () => dialog.close();
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 
-/* PHP-capable hosting accepts POST requests; static deployments prepare an email instead. */
+/* The Cloudflare site submits directly; GitHub Pages and local files prepare an email. */
 const bookingForm = select('#bookingForm');
 if (bookingForm) {
   const floatingContact = select('.whatsapp-float');
@@ -60,7 +60,7 @@ if (bookingForm) {
     });
     observer.observe(select('#booking'));
   }
-  const preview = document.documentElement.dataset.bookingMode === 'email-draft' || location.hostname.endsWith('.github.io') || location.protocol === 'file:';
+  const preview = document.documentElement.dataset.bookingMode === 'email-draft' || !['https://zayelleventures.com','https://www.zayelleventures.com'].includes(location.origin);
   const sendPanel = select('#bookingSend');
   const sendEmail = select('#bookingEmail');
   const status = select('#bookingStatus');
@@ -114,7 +114,7 @@ if (bookingForm) {
         'No. of personnel required: '+(value('personnel') || 'To be confirmed'),
         '', 'Please confirm availability and advise on the next steps. Thank you.'
       ].join('\r\n');
-      sendEmail.href = 'mailto:zayelleventuresltd@gmail.com?subject='+encodeURIComponent('Booking enquiry – '+value('service'))+'&body='+encodeURIComponent(message);
+      sendEmail.href = 'mailto:info@zayelleventures.com?subject='+encodeURIComponent('Booking enquiry – '+value('service'))+'&body='+encodeURIComponent(message);
       showStatus('Your email is ready. Open your email app and tap Send to complete your enquiry.');
       sendPanel.hidden = false;
       sendEmail.focus({preventScroll:true});
@@ -132,7 +132,7 @@ if (bookingForm) {
       const response = await fetch(bookingForm.action, {
         method:'POST', credentials:'same-origin', redirect:'error', cache:'no-store',
         headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify(fields), signal:AbortSignal.timeout(30000)
+        body:JSON.stringify(fields), signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(30000) : undefined
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) {
@@ -140,7 +140,7 @@ if (bookingForm) {
         return;
       }
       bookingForm.reset();
-      showStatus('Thank you! Your booking enquiry has been submitted. Our team will get back to you to confirm availability.', 'success');
+      showStatus('Thank you! Your enquiry has been sent. Our team will be in touch to confirm availability.', 'success');
     } catch (_) {
       showStatus('We could not confirm your submission. Please email us directly or try again.', 'error');
     } finally {
@@ -151,3 +151,4 @@ if (bookingForm) {
     }
   });
 }
+

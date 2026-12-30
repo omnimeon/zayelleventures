@@ -38,6 +38,7 @@ const headers = [
 await rm(dist, {recursive: true, force: true});
 await mkdir(dist);
 for (const name of names) await copyFile(resolve(root, name), resolve(dist, name));
-await writeFile(resolve(dist, 'index.html'), html.replace('<html lang="en">', '<html lang="en" data-booking-mode="email-draft">'));
+await writeFile(resolve(dist, 'index.html'), html);
 await writeFile(resolve(dist, '_headers'), headers);
 console.log('Public asset manifest:', [...names, 'index.html', '_headers'].sort().join(', '));
+
