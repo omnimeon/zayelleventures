@@ -15,7 +15,7 @@ class BookingError extends Error {
 function json(status, message, extra = {}) {
   return new Response(JSON.stringify({ok:status === 200, message}), {
     status, headers: {'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store',
-      'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer', ...extra}
+      'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer', 'X-Robots-Tag':'noindex', ...extra}
   });
 }
 async function readJson(request) {
@@ -140,7 +140,28 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/booking') return handleBooking(request,env,url);
     if (url.pathname.startsWith('/api/')) return json(404,'Not found.');
-    return env.ASSETS.fetch(request);
+    const isRead = request.method === 'GET' || request.method === 'HEAD';
+    const canonicalHost = 'zayelleventures.com';
+    const isHomeAlias = ['/index', '/index.html', '/index/'].includes(url.pathname);
+    // Canonicalize page and discovery URLs; do not redirect booking POSTs or disrupt existing assets.
+    if (isRead && ORIGINS.has(url.origin) &&
+        (isHomeAlias || (url.hostname === 'www.'+canonicalHost && ['/', '/robots.txt', '/sitemap.xml'].includes(url.pathname)))) {
+      url.hostname = canonicalHost;
+      if (isHomeAlias) url.pathname = '/';
+      return new Response(null, {status:301, headers:{Location:url.toString(), 'Cache-Control':'public, max-age=300'}});
+    }
+    // Public Workers preview hosts remain crawlable but not indexable. GitHub Pages uses the source noindex meta tag.
+    if (url.hostname !== canonicalHost && url.pathname === '/robots.txt' && isRead) {
+      return new Response(request.method === 'HEAD' ? null : 'User-agent: *\nAllow: /\nDisallow: /api/\n',
+        {headers:{'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'}});
+    }
+    const response = await env.ASSETS.fetch(request);
+    if (url.hostname !== canonicalHost && (response.headers.get('Content-Type')?.includes('text/html') || url.pathname === '/sitemap.xml')) {
+      const preview = new Response(response.body, response);
+      preview.headers.set('X-Robots-Tag','noindex');
+      return preview;
+    }
+    return response;
   }
 };
 

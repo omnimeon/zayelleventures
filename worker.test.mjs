@@ -61,3 +61,49 @@ test('static assets and unknown API paths are isolated',async()=>{
   assert.equal((await worker.fetch(new Request('https://zayelleventures.com/api/other'),env)).status,404);
 });
 
+
+test('canonical homepage, www and index aliases redirect; preserve query strings',async()=>{
+  const env=baseEnv();
+  for(const u of ['https://www.zayelleventures.com/?campaign=1','https://zayelleventures.com/index.html?campaign=1','https://www.zayelleventures.com/index?campaign=1']){
+    const result=await worker.fetch(new Request(u),env);
+    assert.equal(result.status,301);assert.equal(result.headers.get('Location'),'https://zayelleventures.com/?campaign=1');
+  }
+  assert.equal((await worker.fetch(new Request('https://www.zayelleventures.com/sitemap.xml'),env)).headers.get('Location'),'https://zayelleventures.com/sitemap.xml');
+});
+test('production HTML remains indexable; worker previews and API remain noindex',async()=>{
+  const env=baseEnv();
+  env.ASSETS.fetch=async()=>new Response('<html></html>',{headers:{'Content-Type':'text/html','X-Frame-Options':'DENY'}});
+  const prod=await worker.fetch(new Request('https://zayelleventures.com/'),env);
+  assert.equal(prod.headers.get('X-Robots-Tag'),null);
+  const preview=await worker.fetch(new Request('https://zayelleventures.example.workers.dev/'),env);
+  assert.equal(preview.headers.get('X-Robots-Tag'),'noindex');
+  assert.equal(preview.headers.get('X-Frame-Options'),'DENY');
+  assert.equal(await preview.text(),'<html></html>');
+  const robots=await worker.fetch(new Request('https://zayelleventures.example.workers.dev/robots.txt'),env);
+  assert.match(await robots.text(),/Allow: \//);
+  assert.equal((await worker.fetch(new Request('https://zayelleventures.com/api/booking'),env)).headers.get('X-Robots-Tag'),'noindex');
+});
+test('static build publishes crawlable canonical HTML, secure headers and image sitemap',async()=>{
+  const {execFileSync}=await import('node:child_process');
+  const {readFileSync,existsSync}=await import('node:fs');
+  const {fileURLToPath}=await import('node:url');
+  const {createHash}=await import('node:crypto');
+  const root=fileURLToPath(new URL('./',import.meta.url));
+  execFileSync(process.execPath,['build-static.mjs'],{cwd:root});
+  const read=(name)=>readFileSync(new URL(name,import.meta.url),'utf8');
+  const source=read('index.html'),html=read('dist/index.html'),headers=read('dist/_headers');
+  assert.match(source,/<meta name="robots" content="noindex">/);
+  assert.match(html,/<meta name="robots" content="index, follow, max-image-preview:large">/);
+  assert.doesNotMatch(headers,/X-Robots-Tag: noindex/);
+  assert.match(headers,/frame-ancestors 'none'/);
+  assert.match(html,/<link rel="canonical" href="https:\/\/zayelleventures\.com\/">/);
+  const ld=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  assert.equal(JSON.parse(ld)['@graph'][1].hasOfferCatalog.itemListElement.length,8);
+  assert.ok(headers.includes(createHash('sha256').update(ld).digest('base64')));
+  const sitemap=read('dist/sitemap.xml');
+  assert.match(sitemap,/<loc>https:\/\/zayelleventures\.com\/<\/loc>/);
+  const images=[...sitemap.matchAll(/<image:loc>https:\/\/zayelleventures\.com\/([^<]+)<\/image:loc>/g)];
+  assert.ok(images.length>=18 && images.every(m=>existsSync(new URL('dist/'+m[1],import.meta.url))));
+  assert.match(read('dist/robots.txt'),/Sitemap: https:\/\/zayelleventures\.com\/sitemap\.xml/);
+  assert.ok(!existsSync(new URL('dist/worker.mjs',import.meta.url)));
+});
