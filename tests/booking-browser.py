@@ -16,7 +16,7 @@ with sync_playwright() as p:
    page.on('pageerror',lambda e:error.append(str(e)))
    def route(r):
     url=urlparse(r.request.url)
-    if url.path.endswith('/api/booking.php'):
+    if url.path.endswith('/api/booking'):
      calls.append(r.request.post_data_json)
      r.fulfill(status=503 if fail[0] else 200,content_type='application/json',body=json.dumps({'ok':not fail[0],'message':'Could not send. Try again.' if fail[0] else 'Sent'}));return
     name=url.path.split('/')[-1] or 'index.html'
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     if file.is_file():r.fulfill(status=200,content_type=mimetypes.guess_type(str(file))[0] or 'application/octet-stream',body=file.read_bytes())
     else:r.fulfill(status=404,body='')
    page.route('**/*',route)
-   page.goto('https://omnimeon.github.io/zayelleventures/' if preview else 'https://zayelle.example/')
+   page.goto('https://omnimeon.github.io/zayelleventures/' if preview else 'https://zayelleventures.com/')
    if preview:
     assert page.locator('.hero h1').inner_text().replace('\n',' ') == 'Driven by Service, Defined by Excellence.'
     assert page.locator('.hero-slide').count()==3
@@ -126,7 +126,7 @@ with sync_playwright() as p:
    if preview:
     page.locator('#bookingEmail').wait_for(state='visible')
     href=page.locator('#bookingEmail').get_attribute('href')
-    assert href.startswith('mailto:zayelleventuresltd@gmail.com?')
+    assert href.startswith('mailto:info@zayelleventures.com?')
     body=parse_qs(urlparse(href).query)['body'][0]
     assert all(x in body for x in ['Test Client','Organisation: Example Organisation','No. of personnel required: 10'])
     assert 'Expected guests' not in body and 'Additional requirements' not in body
@@ -148,4 +148,5 @@ with sync_playwright() as p:
    print(width,'preview' if preview else 'production mocked', 'passed')
    page.close()
  browser.close()
+
 
