@@ -6,7 +6,7 @@ The Workers Builds integration deploys production from `main`. Wrangler builds t
 - The booking form submits JSON directly to `POST /api/booking` on the production domain. The Worker validates all fields, checks same-origin requests and a honeypot, bounds request bodies, and uses per-IP and per-location total rate limits.
 - `BOOKING_EMAIL` is restricted to the verified Cloudflare Email Routing destination `zayelleventuresltd@gmail.com`. Enquiries are sent as `info@zayelleventures.com` with the visitor's email in Reply-To. No visitor data is stored by the application or logged in the Worker.
 - The Worker uses the existing free email-routing destination; no additional mail provider or SMTP password is required. Do not enable a paid plan or change the existing MX records for this feature. GitHub Pages and other static preview origins retain their email-draft behavior.
-- The generated security headers enforce same-origin resources, prevent framing, disable unneeded permissions, and enforce HTTPS. Noindex remains pending client approval for public indexing.
+- The generated security headers enforce same-origin resources, prevent framing, disable unneeded permissions, and enforce HTTPS. The source page remains noindex for static previews. The Cloudflare build enables indexing on the live apex domain; the Worker keeps alternate preview hosts noindex and redirects the www homepage to the preferred canonical URL. The build generates `robots.txt` and an XML sitemap (including event images). Keep the Google Search Console verification meta tag, canonical link, and business JSON-LD in the homepage. Submit `https://zayelleventures.com/sitemap.xml` in Search Console; only add genuinely indexable pages to the sitemap.
 
 ## Checks
 
